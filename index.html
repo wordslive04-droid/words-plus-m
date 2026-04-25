@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沃茲音樂 · 教師預約系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#faf9f7; --white:#fff; --ink:#1a1a18; --ink2:#4a4a46; --ink3:#9a9a94;
+  --rule:#e8e6e0; --rule2:#d4d0c8; --sand:#f5f2eb;
+  --teal:#2d7d6f; --tl:#e8f4f1; --tm:#c2ddd8;
+  --amber:#b5830a; --al:#fdf6e3;
+  --red:#c0392b; --rl:#fdf0ef;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+button{cursor:pointer;font-family:'Noto Sans TC',sans-serif;border:none;background:none;}
+input{font-family:'Noto Sans TC',sans-serif;}
+
+/* ── HEADER ── */
+.header{height:54px;background:var(--white);border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 32px;}
+.header-logo{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:1.5px;}
+.header-logo span{color:var(--teal);}
+
+/* ── MAIN LAYOUT ── */
+.main{flex:1;display:flex;align-items:stretch;}
+.left-panel{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 64px;max-width:560px;border-right:1px solid var(--rule);}
+@media(max-width:768px){.left-panel{display:none;}}
+.right-panel{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 32px;background:var(--white);}
+
+/* ── LEFT BRAND PANEL ── */
+.brand-kicker{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);letter-spacing:3px;margin-bottom:20px;}
+.brand-title{font-family:'Noto Serif TC',serif;font-size:36px;font-weight:600;color:var(--ink);letter-spacing:-.5px;line-height:1.3;margin-bottom:18px;}
+.brand-title span{color:var(--teal);}
+.brand-desc{font-size:14px;color:var(--ink3);line-height:1.8;margin-bottom:36px;max-width:360px;}
+.features{display:flex;flex-direction:column;gap:14px;}
+.feature{display:flex;gap:14px;align-items:flex-start;}
+.feature-icon{width:34px;height:34px;border-radius:8px;background:var(--tl);border:1px solid var(--tm);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:1px;}
+.feature-text{}
+.feature-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.feature-desc{font-size:12px;color:var(--ink3);line-height:1.6;}
+
+/* ── ROLE SWITCH ── */
+.login-box{width:100%;max-width:380px;}
+.role-switch{display:flex;background:var(--sand);border:1px solid var(--rule);border-radius:10px;padding:4px;margin-bottom:28px;}
+.role-btn{flex:1;padding:9px;border-radius:7px;font-size:13px;font-weight:500;color:var(--ink3);text-align:center;cursor:pointer;transition:.15s;letter-spacing:.3px;}
+.role-btn.active{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.role-btn:hover:not(.active){color:var(--ink2);}
+
+/* ── FORM ── */
+.login-title{font-family:'Noto Serif TC',serif;font-size:22px;font-weight:600;color:var(--ink);margin-bottom:4px;letter-spacing:.3px;}
+.login-sub{font-size:12px;color:var(--ink3);margin-bottom:28px;letter-spacing:.3px;line-height:1.6;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:6px;}
+.field input{width:100%;padding:11px 14px;background:var(--sand);border:1px solid var(--rule);border-radius:7px;font-size:14px;color:var(--ink);outline:none;transition:.15s;}
+.field input:focus{border-color:var(--teal);background:var(--white);}
+.field input::placeholder{color:var(--ink3);}
+.field-hint{font-size:11px;color:var(--ink3);margin-top:5px;}
+.field-err{font-size:11px;color:var(--red);margin-top:5px;display:none;}
+.field-err.show{display:block;}
+.forget-row{display:flex;justify-content:flex-end;margin-bottom:20px;}
+.forget-link{font-size:12px;color:var(--teal);cursor:pointer;letter-spacing:.3px;}
+.submit-btn{width:100%;padding:13px;background:var(--teal);color:#fff;border-radius:7px;font-size:14px;font-weight:500;letter-spacing:.5px;transition:.15s;margin-bottom:12px;}
+.submit-btn:hover{background:var(--ink);}
+.register-row{text-align:center;font-size:12px;color:var(--ink3);}
+.register-link{color:var(--teal);cursor:pointer;font-weight:500;}
+.demo-bar{background:var(--tl);border:1px solid var(--tm);border-radius:7px;padding:10px 14px;margin-top:16px;cursor:pointer;transition:.15s;}
+.demo-bar:hover{background:var(--tm);}
+.demo-bar-title{font-family:'DM Mono',monospace;font-size:9px;color:var(--teal);letter-spacing:2px;margin-bottom:5px;}
+.demo-accounts{font-size:11px;color:var(--ink2);line-height:1.9;display:none;}
+.demo-accounts.show{display:block;}
+.demo-account-row{display:flex;justify-content:space-between;align-items:center;padding:1px 0;}
+.demo-fill-btn{font-size:10px;color:var(--teal);font-weight:500;cursor:pointer;padding:1px 6px;border:1px solid var(--tm);border-radius:4px;background:var(--white);}
+.demo-fill-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+/* ── REGISTER VIEW ── */
+.register-view{display:none;}
+.register-view.show{display:block;}
+.login-view{display:block;}
+.login-view.hide{display:none;}
+
+/* ── ADMIN BADGE ── */
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:var(--al);border:1px solid rgba(181,131,10,.2);border-radius:6px;padding:6px 12px;margin-bottom:20px;font-size:12px;color:var(--amber);}
+
+/* ── DIVIDER ── */
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;}
+.divider-line{flex:1;height:1px;background:var(--rule);}
+.divider-text{font-size:11px;color:var(--ink3);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;padding:10px 20px;border-radius:7px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+
+:root{
+  --bg:#faf9f7;--white:#fff;--ink:#1a1a18;--ink2:#4a4a46;--ink3:#9a9a94;
+  --rule:#e8e6e0;--rule2:#d4d0c8;--sand:#f5f2eb;
+  --teal:#2d7d6f;--tl:#e8f4f1;--tm:#c2ddd8;
+  --amber:#b5830a;--al:#fdf6e3;
+  --red:#c0392b;--rl:#fdf0ef;
+  --green:#2d6a4f;--gl:#edf5f0;
+  --r:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-size:14px;line-height:1.6;}
+button{cursor:pointer;font-family:'Noto Sans TC',sans-serif;border:none;background:none;}
+input{font-family:'Noto Sans TC',sans-serif;}
+
+/* NAV */
+.nav{height:54px;background:var(--white);border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 28px;position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:1.5px;margin-right:36px;}
+.nav-logo span{color:var(--teal);}
+.nav-tabs{display:flex;flex:1;height:100%;}
+.ntab{padding:0 16px;height:100%;display:flex;align-items:center;font-size:13px;color:var(--ink3);border-bottom:2px solid transparent;transition:.15s;letter-spacing:.3px;}
+.ntab:hover{color:var(--ink);}
+.ntab.on{color:var(--teal);border-bottom-color:var(--teal);font-weight:500;}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-bal{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink3);background:var(--sand);padding:4px 12px;border-radius:20px;border:1px solid var(--rule);}
+.nav-bal strong{color:var(--teal);}
+.nav-av{width:28px;height:28px;border-radius:50%;background:var(--tl);border:1px solid var(--tm);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--teal);}
+.nav-nm{font-size:12px;color:var(--ink2);}
+.nav-out{font-size:12px;color:var(--ink3);padding:4px 10px;border-radius:20px;border:1px solid var(--rule);transition:.15s;}
+.nav-out:hover{color:var(--red);border-color:var(--red);}
+
+/* PAGES */
+.page{display:none;max-width:960px;margin:0 auto;padding:32px 24px 60px;}
+.page.on{display:block;}
+.sec-hd{margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--rule);}
+.sec-hd h2{font-family:'Noto Serif TC',serif;font-size:22px;font-weight:600;letter-spacing:.5px;}
+.sec-hd p{font-size:12px;color:var(--ink3);margin-top:5px;letter-spacing:.3px;}
+
+/* PLAN CARDS */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin-bottom:28px;}
+@media(max-width:700px){.plans{grid-template-columns:repeat(2,1fr);}}
+.plan-card{background:var(--white);padding:22px 16px 18px;cursor:pointer;position:relative;display:flex;flex-direction:column;transition:background .15s;}
+.plan-card:hover{background:var(--sand);}
+.plan-card.sel{background:var(--tl);}
+.plan-card.hot{border-top:2px solid var(--teal);}
+.hot-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--teal);margin-bottom:10px;}
+.plan-chk{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;}
+.plan-card.sel .plan-chk{display:flex;}
+.plan-name{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;color:var(--ink);margin-bottom:14px;letter-spacing:.5px;}
+.plan-card.sel .plan-name,.plan-card.hot .plan-name{color:var(--teal);}
+.plan-plbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:2px;}
+.plan-price{font-size:23px;font-weight:700;color:var(--ink);letter-spacing:-.5px;line-height:1;margin-bottom:11px;}
+.plan-card.sel .plan-price{color:var(--teal);}
+.plan-bal{border-left:2px solid var(--teal);background:var(--gl);padding:9px 12px;margin-bottom:11px;}
+.plan-bal-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--green);letter-spacing:2px;margin-bottom:2px;}
+.plan-bal-val{font-size:16px;font-weight:700;color:var(--green);}
+.plan-gift{font-size:11px;color:var(--green);margin-top:4px;}
+.plan-gift::before{content:'＋ ';}
+.plan-sep{height:1px;background:var(--rule);margin:10px 0;}
+.plan-rlbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:7px;}
+.plan-rrow{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;}
+.plan-rk{color:var(--ink3);}
+.plan-rv{font-family:'DM Mono',monospace;color:var(--ink2);}
+.plan-valid{font-size:11px;color:var(--ink3);margin-top:8px;margin-bottom:14px;flex:1;letter-spacing:.3px;}
+.plan-cta{padding:8px 0;border:1px solid var(--rule2);border-radius:5px;font-size:12px;color:var(--ink3);background:var(--white);width:100%;transition:.15s;letter-spacing:.5px;}
+.plan-card:hover .plan-cta{border-color:var(--tm);color:var(--teal);background:var(--tl);}
+.plan-card.sel .plan-cta,.plan-card.hot.sel .plan-cta{background:var(--teal);color:#fff;border-color:var(--teal);}
+.plan-card.hot:not(.sel) .plan-cta{border-color:var(--tm);color:var(--teal);}
+
+/* BUY FLOW */
+.buy-flow{display:none;background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:22px;margin-bottom:22px;}
+.buy-flow.on{display:block;}
+.bf-lbl{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule);letter-spacing:.3px;}
+.buy-sum{background:var(--sand);border-radius:5px;padding:13px 15px;margin-bottom:18px;}
+.bsr{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--rule);}
+.bsr:last-child{border:none;}
+.bsk{color:var(--ink3);}
+.bsv{font-weight:500;}
+.bsv.g{color:var(--green);font-weight:700;}
+.pay-methods{display:flex;gap:7px;margin-bottom:14px;}
+.pm{flex:1;border:1px solid var(--rule);border-radius:5px;padding:9px;text-align:center;cursor:pointer;transition:.15s;background:var(--sand);}
+.pm.on,.pm:hover{border-color:var(--teal);background:var(--tl);}
+.pm-icon{font-size:16px;margin-bottom:3px;}
+.pm-lbl{font-size:10px;color:var(--ink3);}
+.pm.on .pm-lbl{color:var(--teal);}
+.pay-btn{width:100%;padding:11px;background:var(--teal);color:#fff;border-radius:5px;font-size:13px;font-weight:500;letter-spacing:.5px;transition:.15s;}
+.pay-btn:hover{background:var(--ink);}
+.quick-btn{width:100%;padding:8px;border:1px solid var(--rule);border-radius:5px;color:var(--ink3);font-size:11px;margin-top:7px;letter-spacing:.3px;transition:.15s;}
+.quick-btn:hover{border-color:var(--ink2);color:var(--ink2);}
+
+/* BOOK */
+.book-layout{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start;}
+@media(max-width:680px){.book-layout{grid-template-columns:1fr;}}
+.book-right{position:sticky;top:74px;}
+.box{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:18px;margin-bottom:13px;}
+.box-title{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:600;margin-bottom:13px;letter-spacing:.3px;color:var(--ink);}
+.rooms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.room-btn{border:1px solid var(--rule);border-radius:5px;padding:9px 5px;text-align:center;cursor:pointer;transition:.15s;background:var(--sand);}
+.room-btn:hover{border-color:var(--tm);}
+.room-btn.on{border-color:var(--teal);background:var(--tl);}
+.room-id{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:600;color:var(--ink);}
+.room-btn.on .room-id{color:var(--teal);}
+.room-lbl{font-size:9px;color:var(--ink3);margin-top:2px;letter-spacing:.3px;}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.cal-nb{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);color:var(--ink3);font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.cal-nb:hover{border-color:var(--teal);color:var(--teal);}
+.cal-mo{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:600;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dow{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);text-align:center;padding:3px 0;letter-spacing:.5px;}
+.cal-day{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:.15s;color:var(--ink2);}
+.cal-day:hover:not(.disabled){background:var(--sand);}
+.cal-day.on{background:var(--teal);color:#fff;font-weight:700;}
+.cal-day.today{color:var(--teal);font-weight:700;border:1px solid var(--tm);}
+.cal-day.disabled{color:var(--rule2);cursor:not-allowed;}
+
+/* SLOTS */
+.slot-sec{margin-bottom:14px;}
+.slot-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:1.5px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;}
+.slot-lbl span{font-weight:400;color:var(--ink3);}
+.slots-row{display:flex;flex-wrap:wrap;gap:5px;}
+.slot-btn{padding:5px 10px;border:1px solid var(--rule);border-radius:4px;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);background:var(--sand);cursor:pointer;transition:.15s;}
+.slot-btn:hover{border-color:var(--tm);color:var(--teal);}
+.slot-btn.on{border-color:var(--teal);background:var(--tl);color:var(--teal);font-weight:500;}
+.dur-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:13px;}
+.dur-btn{padding:5px 11px;border:1px solid var(--rule);border-radius:4px;font-size:12px;color:var(--ink3);background:var(--sand);cursor:pointer;transition:.15s;}
+.dur-btn:hover{border-color:var(--tm);color:var(--teal);}
+.dur-btn.on{border-color:var(--teal);background:var(--tl);color:var(--teal);font-weight:500;}
+
+/* RECURRING */
+.rec-toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:var(--sand);border-radius:5px;cursor:pointer;border:1px solid var(--rule);}
+.rec-lbl{font-size:13px;font-weight:500;}
+.rec-sub{font-size:11px;color:var(--ink3);margin-top:2px;}
+.tog-sw{width:32px;height:17px;border-radius:9px;background:var(--rule2);position:relative;transition:.2s;flex-shrink:0;}
+.tog-sw.on{background:var(--teal);}
+.tog-sw::after{content:'';position:absolute;left:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#fff;transition:.2s;}
+.tog-sw.on::after{transform:translateX(15px);}
+.rec-opts{display:none;padding:14px 0 0;}
+.rec-opts.on{display:block;}
+.rec-olbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:7px;}
+.freq-btns,.week-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px;}
+.fbtn,.wbtn{padding:5px 11px;border:1px solid var(--rule);border-radius:4px;font-size:12px;color:var(--ink3);background:var(--sand);cursor:pointer;transition:.15s;}
+.fbtn.on,.wbtn.on{border-color:var(--teal);background:var(--tl);color:var(--teal);font-weight:500;}
+.rec-preview{background:var(--tl);border-left:2px solid var(--teal);padding:11px 13px;font-size:12px;color:var(--teal);line-height:2;border-radius:0 4px 4px 0;}
+.stu-input{width:100%;padding:8px 11px;border:1px solid var(--rule);border-radius:4px;color:var(--ink);font-size:13px;outline:none;background:var(--white);margin-bottom:13px;}
+.stu-input:focus{border-color:var(--teal);}
+.stu-input::placeholder{color:var(--ink3);}
+
+/* BSUM */
+.bsum{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:18px;}
+.bsum-title{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:600;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--rule);letter-spacing:.3px;}
+.bsum-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--rule);}
+.bsum-row:last-of-type{border:none;}
+.bsk{color:var(--ink3);}
+.bsv2{font-weight:500;}
+.bsum-charge{background:var(--gl);border-left:2px solid var(--teal);padding:12px;margin:12px 0;}
+.bsc-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--green);letter-spacing:2px;margin-bottom:4px;}
+.bsc-val{font-size:20px;font-weight:700;color:var(--green);}
+.bsum-after{font-size:11px;color:var(--ink3);margin-bottom:10px;}
+.bsum-warn{background:var(--al);border-left:2px solid var(--amber);padding:8px 11px;font-size:11px;color:var(--amber);margin-bottom:8px;display:none;border-radius:0 4px 4px 0;}
+.bsum-warn.on{display:block;}
+.book-btn{width:100%;padding:11px;background:var(--teal);color:#fff;border-radius:5px;font-size:13px;font-weight:500;letter-spacing:.5px;transition:.15s;}
+.book-btn:hover:not(:disabled){background:var(--ink);}
+.book-btn:disabled{opacity:.35;cursor:not-allowed;}
+.policy-box{background:var(--sand);border:1px solid var(--rule);border-radius:var(--r);padding:14px;margin-top:11px;}
+.pol-title{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:9px;}
+.pol-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--rule);}
+.pol-row:last-child{border:none;}
+.pol-t{color:var(--ink2);}
+.pol-p{font-weight:500;font-family:'DM Mono',monospace;}
+.pol-full{color:var(--green);}
+.pol-half,.pol-part{color:var(--amber);}
+.pol-none{color:var(--red);}
+
+/* MY BOOKINGS */
+.bk-tabs{display:flex;gap:5px;margin-bottom:18px;}
+.bktab{padding:4px 13px;border:1px solid var(--rule);border-radius:20px;font-size:12px;color:var(--ink3);cursor:pointer;transition:.15s;background:var(--sand);}
+.bktab.on{border-color:var(--teal);background:var(--tl);color:var(--teal);font-weight:500;}
+.bk-list{display:flex;flex-direction:column;gap:10px;}
+.bk-card{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:16px;display:flex;gap:16px;}
+.bk-card.cancelled{opacity:.45;}
+.bk-date-col{text-align:center;min-width:42px;flex-shrink:0;}
+.bk-month{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;}
+.bk-day{font-family:'Noto Serif TC',serif;font-size:26px;font-weight:600;color:var(--ink);line-height:1.1;}
+.bk-dow{font-size:10px;color:var(--ink3);}
+.bk-vsep{width:1px;background:var(--rule);flex-shrink:0;}
+.bk-info{flex:1;}
+.bk-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;}
+.bk-rt{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:600;}
+.st-badge{font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:20px;letter-spacing:.8px;flex-shrink:0;}
+.st-up{background:var(--tl);color:var(--teal);}
+.st-done{background:var(--sand);color:var(--ink3);}
+.st-cancel{background:var(--rl);color:var(--red);}
+.bk-meta{font-size:11px;color:var(--ink3);margin-bottom:7px;}
+.bk-charge{font-size:13px;font-weight:700;color:var(--teal);font-family:'DM Mono',monospace;}
+.bk-code-wrap{background:var(--sand);border-radius:4px;padding:9px 11px;margin-top:9px;display:inline-block;}
+.bk-code-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:3px;}
+.bk-code{font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--amber);letter-spacing:5px;}
+.bk-pending{font-size:11px;color:var(--ink3);font-style:italic;margin-top:7px;}
+.bk-actions{margin-top:8px;display:flex;gap:5px;}
+.cancel-btn{font-size:11px;color:var(--ink3);border:1px solid var(--rule);padding:3px 9px;border-radius:4px;background:var(--sand);transition:.15s;}
+.cancel-btn:hover{border-color:var(--red);color:var(--red);background:var(--rl);}
+.rec-grp-hd{background:var(--sand);border:1px solid var(--rule);border-radius:5px;padding:10px 13px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;}
+.rec-grp-info{font-size:13px;font-weight:500;}
+.rec-grp-sub{font-size:11px;color:var(--ink3);margin-top:2px;}
+.rec-items{border-left:2px solid var(--tm);padding-left:13px;display:flex;flex-direction:column;gap:4px;margin-bottom:9px;}
+.rec-item{background:var(--white);border:1px solid var(--rule);border-radius:4px;padding:7px 11px;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
+.ri-date{color:var(--ink2);}
+
+/* BALANCE */
+.bal-hero{background:var(--tl);border:1px solid var(--tm);border-radius:var(--r);padding:30px;margin-bottom:18px;text-align:center;}
+.bal-hero-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--teal);letter-spacing:3px;margin-bottom:9px;}
+.bal-hero-val{font-family:'Noto Serif TC',serif;font-size:40px;font-weight:600;color:var(--teal);line-height:1;}
+.bal-hero-plan{font-size:12px;color:var(--teal);opacity:.7;margin-top:7px;letter-spacing:.5px;}
+.bal-hero-exp{font-size:11px;color:var(--amber);margin-top:4px;}
+.bal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.bal-stat{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:14px;text-align:center;}
+.bal-stat-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:7px;}
+.bal-stat-val{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:600;color:var(--ink);}
+.hist-list{display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;}
+.hist-item{background:var(--white);padding:11px 15px;display:flex;justify-content:space-between;align-items:center;}
+.hist-desc{font-size:13px;}
+.hist-date{font-size:11px;color:var(--ink3);margin-top:1px;}
+.hist-amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}
+.h-plus{color:var(--green);}
+.h-minus{color:var(--red);}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(26,26,24,.4);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px);}
+.overlay.on{display:flex;}
+.modal{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:26px;width:100%;max-width:400px;box-shadow:0 16px 48px rgba(0,0,0,.1);position:relative;}
+.modal-title{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;margin-bottom:4px;letter-spacing:.3px;}
+.modal-sub{font-size:12px;color:var(--ink3);margin-bottom:20px;letter-spacing:.3px;}
+.modal-close{position:absolute;top:13px;right:13px;color:var(--ink3);font-size:15px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--rule);transition:.15s;}
+.modal-close:hover{color:var(--red);border-color:var(--red);}
+.field{margin-bottom:12px;}
+.field label{display:block;font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:4px;}
+.field input{width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:4px;font-size:14px;color:var(--ink);outline:none;background:var(--sand);transition:.15s;}
+.field input:focus{border-color:var(--teal);background:var(--white);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.modal-btn{width:100%;padding:11px;background:var(--teal);color:#fff;border-radius:5px;font-size:14px;font-weight:500;margin-top:5px;letter-spacing:.5px;transition:.15s;}
+.modal-btn:hover{background:var(--ink);}
+.modal-quick{width:100%;padding:8px;border:1px solid var(--rule);border-radius:5px;color:var(--ink3);font-size:11px;margin-top:7px;letter-spacing:.3px;transition:.15s;}
+.modal-quick:hover{border-color:var(--ink2);color:var(--ink2);}
+.success-box{text-align:center;padding:6px 0;}
+.success-icon{font-size:36px;margin-bottom:11px;}
+.success-title{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;color:var(--teal);margin-bottom:5px;}
+.success-sub{font-size:12px;color:var(--ink3);line-height:1.6;margin-bottom:16px;}
+.receipt{background:var(--sand);border-radius:5px;padding:13px;text-align:left;margin-bottom:16px;}
+.rct-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--rule);}
+.rct-row:last-child{border:none;}
+.rct-k{color:var(--ink3);}
+.rct-v{font-weight:500;}
+.rct-v.g{color:var(--green);}
+.done-btn{width:100%;padding:10px;background:var(--teal);color:#fff;border-radius:5px;font-size:13px;font-weight:500;letter-spacing:.5px;}
+.conf-icon{font-size:32px;text-align:center;margin-bottom:10px;}
+.conf-rows{background:var(--sand);border-radius:5px;padding:13px;margin:12px 0;}
+.conf-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--rule);}
+.conf-row:last-child{border:none;}
+.conf-k{color:var(--ink3);}
+.conf-v{font-weight:500;}
+.conf-charge{background:var(--gl);border-left:2px solid var(--teal);padding:13px;text-align:center;margin:11px 0;}
+.cc-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--green);letter-spacing:2px;margin-bottom:4px;}
+.cc-val{font-size:20px;font-weight:700;color:var(--green);}
+.cc-after{font-size:11px;color:var(--ink3);margin-top:3px;}
+.code-note{background:var(--al);border-left:2px solid var(--amber);padding:9px 11px;font-size:11px;color:var(--amber);border-radius:0 4px 4px 0;line-height:1.6;}
+.conf-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px;}
+.conf-cancel{padding:9px;border:1px solid var(--rule);border-radius:5px;color:var(--ink3);font-size:13px;background:var(--sand);}
+.conf-ok{padding:9px;background:var(--teal);color:#fff;border-radius:5px;font-size:13px;font-weight:500;}
+.empty{text-align:center;padding:44px 20px;color:var(--ink3);}
+.empty-icon{font-size:28px;margin-bottom:9px;opacity:.35;}
+.empty-text{font-size:13px;letter-spacing:.3px;}
+
+/* ── RATE OVERVIEW ── */
+.rate-overview{background:var(--sand);border:1px solid var(--rule);border-radius:var(--r);padding:16px 20px;margin-bottom:22px;}
+.ro-title{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:12px;}
+.ro-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--white);}
+@media(max-width:600px){.ro-row{grid-template-columns:1fr;}}
+.ro-item{padding:12px 16px;border-right:1px solid var(--rule);}
+.ro-item-last{border-right:none;}
+.ro-session{font-size:11px;color:var(--ink3);margin-bottom:6px;letter-spacing:.3px;}
+.ro-prices{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;}
+.ro-price{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--ink);}
+.ro-unit{font-size:10px;color:var(--ink3);font-weight:400;}
+.ro-label{font-size:10px;color:var(--ink3);}
+.ro-sep{font-size:12px;color:var(--rule2);}
+
+/* ── EQUIV PRICE ROWS ── */
+.plan-rlbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:2px;margin-bottom:7px;}
+.plan-rrow.equiv{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px;}
+.plan-rv-wrap{display:flex;align-items:center;gap:5px;}
+.plan-rv-orig{font-family:'DM Mono',monospace;font-size:10px;color:var(--rule2);text-decoration:line-through;}
+.plan-rv.equiv-same{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink3);}
+.plan-rv.equiv-save{font-family:'DM Mono',monospace;font-size:12px;color:var(--teal);font-weight:500;}
+.plan-no-gift{font-size:10px;color:var(--ink3);margin-top:3px;font-style:italic;}
+
+
+#loginScreen{display:flex;flex-direction:column;min-height:100vh;}
+#portalScreen{display:none;}
+
+/* ── MY BOOKINGS REVAMP ── */
+.mybk-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--rule);}
+.mybk-view-toggle{display:flex;gap:6px;}
+.vt-btn{padding:6px 14px;border:1px solid var(--rule);border-radius:20px;font-size:12px;color:var(--ink3);background:var(--sand);cursor:pointer;transition:.15s;}
+.vt-btn.on{border-color:var(--teal);background:var(--tl);color:var(--teal);font-weight:500;}
+.mybk-view{}
+
+/* Calendar nav */
+.mybk-cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.mybk-cal-month{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;color:var(--ink);}
+.mybk-cal-sub{font-size:11px;color:var(--ink3);margin-top:3px;letter-spacing:.3px;}
+
+/* Calendar grid */
+.mybk-cal-outer{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;}
+.mybk-dow-row{display:grid;grid-template-columns:repeat(7,1fr);background:var(--sand);border-bottom:1px solid var(--rule);}
+.mybk-dow{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);text-align:center;padding:10px 0;letter-spacing:.5px;}
+.mybk-cal-body{display:grid;grid-template-columns:repeat(7,1fr);}
+.mybk-cell{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-height:90px;padding:8px 6px;cursor:pointer;transition:background .12s;position:relative;vertical-align:top;}
+.mybk-cell:nth-child(7n){border-right:none;}
+.mybk-cell:hover{background:var(--sand);}
+.mybk-cell.today{background:var(--tl);}
+.mybk-cell.selected{background:var(--tl);outline:2px solid var(--teal);outline-offset:-2px;}
+.mybk-cell.other-month{background:var(--bg);opacity:.5;}
+.mybk-cell.empty{background:var(--bg);}
+.mybk-cell-date{font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:4px;}
+.mybk-cell.today .mybk-cell-date{color:var(--teal);font-weight:700;}
+.mybk-event{font-size:10px;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.ev-upcoming{background:var(--tl);color:var(--teal);border-left:2px solid var(--teal);}
+.ev-done{background:var(--sand);color:var(--ink3);border-left:2px solid var(--rule2);}
+.ev-cancelled{background:var(--rl);color:var(--red);border-left:2px solid var(--red);text-decoration:line-through;}
+.mybk-more{font-size:9px;color:var(--ink3);font-family:'DM Mono',monospace;margin-top:2px;}
+
+/* Day detail */
+.mybk-day-detail{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:18px;margin-top:14px;}
+.mdd-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.mdd-date{font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;color:var(--ink);}
+.mdd-close{font-size:16px;color:var(--ink3);cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--rule);}
+.mdd-close:hover{color:var(--red);border-color:var(--red);}
+.mdd-items{display:flex;flex-direction:column;gap:10px;}
+.mdd-item{background:var(--sand);border-radius:var(--r-sm,8px);padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;}
+.mdd-item.up{border-left:3px solid var(--teal);}
+.mdd-item.done{border-left:3px solid var(--rule2);opacity:.7;}
+.mdd-item.cancelled{border-left:3px solid var(--red);opacity:.5;}
+.mdd-room-time{font-weight:700;font-size:13px;color:var(--ink);margin-bottom:3px;}
+.mdd-meta{font-size:11px;color:var(--ink3);}
+.mdd-charge{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--teal);}
+.mdd-code{font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--amber);letter-spacing:3px;margin-top:4px;}
+.mdd-code-lbl{font-size:9px;color:var(--ink3);letter-spacing:2px;font-family:'DM Mono',monospace;}
+.mdd-actions{margin-top:8px;display:flex;gap:6px;}
+
+/* Monthly stats */
+.mybk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.mybk-stat{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:12px;text-align:center;}
+.mybk-stat-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:1.5px;margin-bottom:5px;}
+.mybk-stat-val{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;color:var(--ink);}
+.mybk-stat-val.g{color:var(--teal);}
+
+/* Google Calendar bar */
+.gcal-bar{display:flex;align-items:center;gap:14px;background:var(--sand);border:1px solid var(--rule);border-radius:var(--r);padding:14px 18px;margin-top:20px;}
+.gcal-icon{font-size:22px;flex-shrink:0;}
+.gcal-title{font-size:13px;font-weight:500;color:var(--ink);}
+.gcal-sub{font-size:11px;color:var(--ink3);margin-top:2px;}
+.gcal-btn{margin-left:auto;flex-shrink:0;padding:8px 16px;background:var(--teal);color:#fff;border-radius:6px;font-size:12px;font-weight:500;transition:.15s;border:none;cursor:pointer;font-family:'Noto Sans TC',sans-serif;}
+.gcal-btn:hover{background:var(--ink);}
+
+
+/* ── BALANCE LOCKED/AVAILABLE ── */
+.bal-split-row{display:grid;grid-template-columns:1fr 1px 1fr;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid var(--tm);}
+.bal-split{text-align:center;}
+.bal-split-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;margin-bottom:5px;color:var(--teal);opacity:.8;}
+.bal-split-val{font-family:'Noto Serif TC',serif;font-size:22px;font-weight:600;}
+.bal-split-val.avail{color:var(--teal);}
+.bal-split-val.locked{color:var(--amber);}
+.bal-split-sub{font-size:10px;color:var(--teal);opacity:.6;margin-top:3px;}
+.bal-split-div{background:var(--tm);width:1px;}
+.bal-deduct-note{margin-top:12px;font-size:11px;color:var(--teal);opacity:.7;line-height:1.6;}
+
+.locked-explain{background:var(--al);border:1px solid rgba(181,131,10,.2);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;}
+.le-title{font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;}
+.le-body{font-size:12px;color:var(--ink2);line-height:1.8;}
+.le-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(181,131,10,.1);}
+.le-row:last-child{border:none;}
+.le-date{color:var(--ink3);}
+.le-amt{font-family:'DM Mono',monospace;font-weight:600;color:var(--amber);}
+
+/* History locked/unlocked styling */
+.hist-locked{color:var(--amber) !important;}
+.hist-unlock{color:var(--teal) !important;}
+
+
+.bsum-balance-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;background:var(--sand);border-radius:6px;padding:10px 8px;}
+.bsb-item{text-align:center;}
+.bsb-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--ink3);letter-spacing:1px;margin-bottom:3px;}
+.bsb-val{font-size:12px;font-weight:700;color:var(--ink);font-family:'DM Mono',monospace;}
+.bsb-val.locked-col{color:var(--amber);}
+.bsb-val.avail-col{color:var(--teal);}
+
+</style>
+</head>
+<body>
+<div id="loginScreen"><div class="header">
+  <div class="header-logo">WORDS<span>+M</span></div>
+</div>
+
+<div class="main">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="brand-kicker">STUDIO MANAGEMENT SYSTEM</div>
+    <div class="brand-title">沃茲音樂<br>教室<span>預約系統</span></div>
+    <div class="brand-desc">老師自主購買點數方案・自由選擇時段・課前自動發送門禁密碼，全程無需人工介入。</div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">💳</div>
+        <div class="feature-text">
+          <div class="feature-title">餘額制・清楚透明</div>
+          <div class="feature-desc">付款後金額直接入帳，預約時按時段定價扣款，隨時查看交易紀錄。</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📅</div>
+        <div class="feature-text">
+          <div class="feature-title">循環預約・一次搞定</div>
+          <div class="feature-desc">固定學生課程可設定多週循環，各週課前 3 小時自動發送門禁密碼至 LINE。</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔐</div>
+        <div class="feature-text">
+          <div class="feature-title">智能門禁・無人管理</div>
+          <div class="feature-desc">TTLock 時效性密碼，課程結束自動失效，安全無虞。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT LOGIN PANEL ── -->
+  <div class="right-panel">
+    <div class="login-box">
+
+      <!-- Role switch -->
+      <div class="role-switch">
+        <div class="role-btn active" id="roleTeacherBtn" onclick="switchRole('teacher')">👩‍🏫 教師</div>
+        <div class="role-btn" id="roleAdminBtn" onclick="switchRole('admin')">⚙️ 場務管理</div>
+      </div>
+
+      <!-- ════ TEACHER LOGIN ════ -->
+      <div id="teacherSection">
+
+        <!-- Login view -->
+        <div class="login-view" id="teacherLoginView">
+          <div class="login-title" id="teacherLoginTitle">教師登入</div>
+          <div class="login-sub">歡迎回來，請登入您的帳號</div>
+
+          <div class="field">
+            <label>電子信箱</label>
+            <input type="email" id="tEmail" placeholder="your@email.com" onkeydown="if(event.key==='Enter')teacherLogin()">
+          </div>
+          <div class="field">
+            <label>密碼</label>
+            <input type="password" id="tPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')teacherLogin()">
+            <div class="field-err" id="tErr">帳號或密碼錯誤，請再試一次</div>
+          </div>
+          <div class="forget-row"><span class="forget-link">忘記密碼？</span></div>
+          <button class="submit-btn" onclick="teacherLogin()">登入</button>
+          <div class="register-row">還沒有帳號？<span class="register-link" onclick="showRegister()">立即免費註冊</span></div>
+
+          <!-- Demo accounts -->
+          <div class="demo-bar" onclick="toggleDemo()">
+            <div class="demo-bar-title">DEMO 測試帳號</div>
+            <div class="demo-accounts" id="demoAccounts">
+              <div class="demo-account-row">
+                <span>👩‍🏫 wang@studio.com　/　demo123</span>
+                <span class="demo-fill-btn" onclick="fillDemo('wang@studio.com','demo123');event.stopPropagation()">填入</span>
+              </div>
+              <div class="demo-account-row">
+                <span>👩‍🏫 chen@studio.com　/　demo123</span>
+                <span class="demo-fill-btn" onclick="fillDemo('chen@studio.com','demo123');event.stopPropagation()">填入</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Register view -->
+        <div class="register-view" id="teacherRegisterView">
+          <div class="login-title">建立帳號</div>
+          <div class="login-sub">填寫以下資料，即可開始使用預約系統</div>
+
+          <div class="field">
+            <label>姓名 *</label>
+            <input type="text" id="rName" placeholder="例：王大明老師">
+          </div>
+          <div class="field">
+            <label>電子信箱 *</label>
+            <input type="email" id="rEmail" placeholder="your@email.com">
+          </div>
+          <div class="field">
+            <label>手機號碼 * （接收門禁通知）</label>
+            <input type="tel" id="rPhone" placeholder="0912-345-678">
+          </div>
+          <div class="field">
+            <label>主要教學樂器</label>
+            <input type="text" id="rInstrument" placeholder="例：鋼琴、小提琴、吉他">
+          </div>
+          <div class="field">
+            <label>密碼 * （至少 6 位）</label>
+            <input type="password" id="rPwd" placeholder="設定密碼">
+          </div>
+          <div class="field">
+            <label>確認密碼 *</label>
+            <input type="password" id="rPwd2" placeholder="再輸入一次">
+            <div class="field-err" id="rErr">請確認所有欄位正確</div>
+          </div>
+          <button class="submit-btn" onclick="teacherRegister()">建立帳號</button>
+          <div class="register-row">已有帳號？<span class="register-link" onclick="showLogin()">返回登入</span></div>
+        </div>
+
+      </div>
+
+      <!-- ════ ADMIN LOGIN ════ -->
+      <div id="adminSection" style="display:none;">
+        <div class="admin-badge">⚙️ 此頁面僅供授權場務人員使用</div>
+        <div class="login-title">場務管理登入</div>
+        <div class="login-sub">請輸入您的管理員帳號與密碼</div>
+
+        <div class="field">
+          <label>管理員帳號</label>
+          <input type="email" id="aEmail" placeholder="admin@studio.com" onkeydown="if(event.key==='Enter')adminLogin()">
+        </div>
+        <div class="field">
+          <label>密碼</label>
+          <input type="password" id="aPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+          <div class="field-err" id="aErr">帳號或密碼錯誤</div>
+        </div>
+        <button class="submit-btn" onclick="adminLogin()">登入場務管理</button>
+
+        <div class="demo-bar" onclick="fillAdminDemo()">
+          <div class="demo-bar-title">DEMO 管理員帳號（點擊填入）</div>
+          <div class="demo-accounts show">
+            <div class="demo-account-row">
+              <span>admin@studio.com　/　admin2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div></div>
+<div id="portalScreen"><nav class="nav">
+  <div class="nav-logo">WORDS<span>+M</span></div>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="sw('buy')">購買方案</button>
+    <button class="ntab" onclick="sw('book')">預約教室</button>
+    <button class="ntab" onclick="sw('mybk')">我的預約</button>
+    <button class="ntab" onclick="sw('bal')">帳戶餘額</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-bal">帳戶 <strong id="navBal">NT$0</strong></div>
+    <div class="nav-av" id="navAv">王</div>
+    <span class="nav-nm" id="navNm">老師</span>
+    <button class="nav-out" onclick="logout()">登出</button>
+  </div>
+</nav>
+
+<!-- BUY -->
+<div class="page on" id="p-buy">
+  <div class="sec-hd"><h2>選擇方案</h2><p>購買後餘額即時入帳・預約時按時段自動扣款・不同方案享不同贈送額度</p></div>
+
+  <!-- 定價總覽 -->
+  <div class="rate-overview">
+    <div class="ro-title">場地標價</div>
+    <div class="ro-row">
+      <div class="ro-item">
+        <div class="ro-session">☀ 早場 09:00–13:00</div>
+        <div class="ro-prices">
+          <span class="ro-price">$160<span class="ro-unit">/hr</span></span>
+          <span class="ro-label">平日</span>
+          <span class="ro-sep">・</span>
+          <span class="ro-price">$180<span class="ro-unit">/hr</span></span>
+          <span class="ro-label">假日</span>
+        </div>
+      </div>
+      <div class="ro-item">
+        <div class="ro-session">◎ 午場 13:00–17:00</div>
+        <div class="ro-prices">
+          <span class="ro-price">$180<span class="ro-unit">/hr</span></span>
+          <span class="ro-label">平日</span>
+          <span class="ro-sep">・</span>
+          <span class="ro-price">$200<span class="ro-unit">/hr</span></span>
+          <span class="ro-label">假日</span>
+        </div>
+      </div>
+      <div class="ro-item ro-item-last">
+        <div class="ro-session">◑ 晚場 17:00–22:00</div>
+        <div class="ro-prices">
+          <span class="ro-price">$200<span class="ro-unit">/hr</span></span>
+          <span class="ro-label">平假日同價</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案卡片 -->
+  <div class="plans">
+
+    <!-- STARTER -->
+    <div class="plan-card" id="pc-trial" onclick="selPlan('trial')">
+      <div class="plan-chk">✓</div>
+      <div class="plan-name">Starter</div>
+      <div class="plan-plbl">付款金額</div>
+      <div class="plan-price">$980</div>
+      <div class="plan-bal"><div class="plan-bal-lbl">帳戶入帳</div><div class="plan-bal-val">$980</div><div class="plan-no-gift">（無贈送）</div></div>
+      <div class="plan-sep"></div>
+      <div class="plan-rlbl">此方案等效均價</div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">☀ 早場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$160</span><span class="plan-rv equiv-same">$160/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◎ 午場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$180</span><span class="plan-rv equiv-same">$180/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◑ 晚場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$200</span><span class="plan-rv equiv-same">$200/hr</span></span>
+      </div>
+      <div class="plan-valid">有效期：3 個月</div>
+      <button class="plan-cta">選擇方案</button>
+    </div>
+
+    <!-- REGULAR -->
+    <div class="plan-card" id="pc-pine" onclick="selPlan('pine')">
+      <div class="plan-chk">✓</div>
+      <div class="plan-name">Regular</div>
+      <div class="plan-plbl">付款金額</div>
+      <div class="plan-price">$4,800</div>
+      <div class="plan-bal"><div class="plan-bal-lbl">帳戶入帳</div><div class="plan-bal-val">$5,400</div><div class="plan-gift">$600 贈送額度</div></div>
+      <div class="plan-sep"></div>
+      <div class="plan-rlbl">此方案等效均價</div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">☀ 早場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$160</span><span class="plan-rv equiv-save">$142/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◎ 午場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$180</span><span class="plan-rv equiv-save">$160/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◑ 晚場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$200</span><span class="plan-rv equiv-save">$178/hr</span></span>
+      </div>
+      <div class="plan-valid">有效期：6 個月</div>
+      <button class="plan-cta">選擇方案</button>
+    </div>
+
+    <!-- STUDIO PRO -->
+    <div class="plan-card hot" id="pc-bamboo" onclick="selPlan('bamboo')">
+      <div class="hot-badge">MOST POPULAR</div>
+      <div class="plan-chk">✓</div>
+      <div class="plan-name">Studio Pro</div>
+      <div class="plan-plbl">付款金額</div>
+      <div class="plan-price">$9,800</div>
+      <div class="plan-bal"><div class="plan-bal-lbl">帳戶入帳</div><div class="plan-bal-val">$12,200</div><div class="plan-gift">$2,400 贈送額度</div></div>
+      <div class="plan-sep"></div>
+      <div class="plan-rlbl">此方案等效均價</div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">☀ 早場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$160</span><span class="plan-rv equiv-save">$129/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◎ 午場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$180</span><span class="plan-rv equiv-save">$145/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◑ 晚場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$200</span><span class="plan-rv equiv-save">$161/hr</span></span>
+      </div>
+      <div class="plan-valid">有效期：12 個月</div>
+      <button class="plan-cta">選擇方案</button>
+    </div>
+
+    <!-- RESIDENT -->
+    <div class="plan-card" id="pc-plum" onclick="selPlan('plum')">
+      <div class="plan-chk">✓</div>
+      <div class="plan-name">Resident</div>
+      <div class="plan-plbl">付款金額</div>
+      <div class="plan-price">$19,800</div>
+      <div class="plan-bal"><div class="plan-bal-lbl">帳戶入帳</div><div class="plan-bal-val">$25,800</div><div class="plan-gift">$6,000 贈送額度</div></div>
+      <div class="plan-sep"></div>
+      <div class="plan-rlbl">此方案等效均價</div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">☀ 早場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$160</span><span class="plan-rv equiv-save">$123/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◎ 午場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$180</span><span class="plan-rv equiv-save">$138/hr</span></span>
+      </div>
+      <div class="plan-rrow equiv">
+        <span class="plan-rk">◑ 晚場</span>
+        <span class="plan-rv-wrap"><span class="plan-rv-orig">$200</span><span class="plan-rv equiv-save">$153/hr</span></span>
+      </div>
+      <div class="plan-valid">有效期：18 個月</div>
+      <button class="plan-cta">選擇方案</button>
+    </div>
+
+  </div>
+
+  <!-- Buy flow -->
+  <div class="buy-flow" id="buyFlow">
+    <div class="bf-lbl">確認方案</div>
+    <div class="buy-sum" id="buySummary"></div>
+    <div class="bf-lbl" style="margin-top:18px;">付款方式</div>
+    <div class="pay-methods">
+      <div class="pm on" onclick="selPM(this)"><div class="pm-icon">💳</div><div class="pm-lbl">信用卡</div></div>
+      <div class="pm" onclick="selPM(this)"><div class="pm-icon">📱</div><div class="pm-lbl">LINE Pay</div></div>
+      <div class="pm" onclick="selPM(this)"><div class="pm-icon">🏦</div><div class="pm-lbl">銀行轉帳</div></div>
+    </div>
+    <button class="pay-btn" onclick="openPayModal()">前往付款</button>
+  </div>
+
+</div>
+
+<!-- BOOK -->
+<div class="page" id="p-book">
+  <div class="book-layout">
+    <div class="book-left">
+      <div class="box">
+        <div class="box-title">選擇教室</div>
+        <div class="rooms-grid" id="roomsGrid"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">選擇日期</div>
+        <div class="cal-nav">
+          <button class="cal-nb" onclick="pM()">‹</button>
+          <span class="cal-mo" id="calMonth"></span>
+          <button class="cal-nb" onclick="nM()">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">時段與時長</div>
+        <div class="slot-sec">
+          <div class="slot-lbl">☀ 早場 09:00–13:00 <span>平日$160・假日$180</span></div>
+          <div class="slots-row">
+            <button class="slot-btn" onclick="selSlot(this,'09:00',160)">09:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'09:30',160)">09:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'10:00',160)">10:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'10:30',160)">10:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'11:00',160)">11:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'11:30',160)">11:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'12:00',160)">12:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'12:30',160)">12:30</button>
+          </div>
+        </div>
+        <div class="slot-sec">
+          <div class="slot-lbl">◎ 午場 13:00–17:00 <span>平日$180・假日$200</span></div>
+          <div class="slots-row">
+            <button class="slot-btn" onclick="selSlot(this,'13:00',180)">13:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'13:30',180)">13:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'14:00',180)">14:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'14:30',180)">14:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'15:00',180)">15:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'15:30',180)">15:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'16:00',180)">16:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'16:30',180)">16:30</button>
+          </div>
+        </div>
+        <div class="slot-sec">
+          <div class="slot-lbl">◑ 晚場 17:00–22:00 <span>$200</span></div>
+          <div class="slots-row">
+            <button class="slot-btn" onclick="selSlot(this,'17:00',200)">17:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'17:30',200)">17:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'18:00',200)">18:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'18:30',200)">18:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'19:00',200)">19:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'19:30',200)">19:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'20:00',200)">20:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'20:30',200)">20:30</button>
+            <button class="slot-btn" onclick="selSlot(this,'21:00',200)">21:00</button>
+            <button class="slot-btn" onclick="selSlot(this,'21:30',200)">21:30</button>
+          </div>
+        </div>
+        <div>
+          <div class="slot-lbl" style="margin-top:13px;">使用時長</div>
+          <div class="dur-row">
+            <button class="dur-btn" onclick="selDur(this,30)">30 分</button>
+            <button class="dur-btn on" onclick="selDur(this,60)">1 小時</button>
+            <button class="dur-btn" onclick="selDur(this,90)">1.5 小時</button>
+            <button class="dur-btn" onclick="selDur(this,120)">2 小時</button>
+            <button class="dur-btn" onclick="selDur(this,180)">3 小時</button>
+            <button class="dur-btn" onclick="selDur(this,240)">4 小時</button>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="rec-toggle" onclick="togRec()">
+          <div><div class="rec-lbl">循環預約</div><div class="rec-sub">固定課程・各週課前 3 小時發送門禁密碼</div></div>
+          <div class="tog-sw" id="recSw"></div>
+        </div>
+        <div class="rec-opts" id="recOpts">
+          <div class="rec-olbl" style="margin-top:14px;">學生姓名（選填）</div>
+          <input class="stu-input" id="recStu" placeholder="例：陳小美" oninput="updBsum()">
+          <div class="rec-olbl">循環頻率</div>
+          <div class="freq-btns">
+            <button class="fbtn on" onclick="selFreq(this,'weekly')">每週</button>
+            <button class="fbtn" onclick="selFreq(this,'biweekly')">每兩週</button>
+            <button class="fbtn" onclick="selFreq(this,'monthly')">每月</button>
+          </div>
+          <div class="rec-olbl">循環週數</div>
+          <div class="week-btns">
+            <button class="wbtn" onclick="selWks(this,4)">4 週</button>
+            <button class="wbtn" onclick="selWks(this,8)">8 週</button>
+            <button class="wbtn on" onclick="selWks(this,12)">12 週</button>
+            <button class="wbtn" onclick="selWks(this,16)">16 週</button>
+            <button class="wbtn" onclick="selWks(this,20)">20 週</button>
+            <button class="wbtn" onclick="selWks(this,24)">24 週</button>
+          </div>
+          <div class="rec-preview" id="recPrev"></div>
+        </div>
+      </div>
+    </div>
+    <div class="book-right">
+      <div class="bsum">
+        <div class="bsum-title">預約摘要</div>
+        <div class="bsum-row"><span class="bsk">教室</span><span class="bsv2" id="bs-room">—</span></div>
+        <div class="bsum-row"><span class="bsk">日期</span><span class="bsv2" id="bs-date">—</span></div>
+        <div class="bsum-row"><span class="bsk">時段</span><span class="bsv2" id="bs-slot">—</span></div>
+        <div class="bsum-row"><span class="bsk">時長</span><span class="bsv2" id="bs-dur">1 小時</span></div>
+        <div class="bsum-row"><span class="bsk">循環</span><span class="bsv2" id="bs-rec">單次</span></div>
+        <div class="bsum-balance-row">
+          <div class="bsb-item">
+            <div class="bsb-lbl">總餘額</div>
+            <div class="bsb-val" id="bs-total">—</div>
+          </div>
+          <div class="bsb-item">
+            <div class="bsb-lbl">🔒 已鎖定</div>
+            <div class="bsb-val locked-col" id="bs-locked-amt">—</div>
+          </div>
+          <div class="bsb-item">
+            <div class="bsb-lbl">✅ 可用</div>
+            <div class="bsb-val avail-col" id="bs-avail">—</div>
+          </div>
+        </div>
+        <div class="bsum-charge"><div class="bsc-lbl">本次鎖定金額</div><div class="bsc-val" id="bs-charge">—</div></div>
+        <div class="bsum-after" id="bs-after"></div>
+        <div class="bsum-warn" id="bwarn">帳戶餘額不足，請先購買方案</div>
+        <button class="book-btn" id="bookBtn" onclick="openBkModal()" disabled>確認預約</button>
+      </div>
+      <div class="policy-box">
+        <div class="pol-title">取消退款政策</div>
+        <div class="pol-row"><span class="pol-t">24 小時以上</span><span class="pol-p pol-full">全額退回</span></div>
+        <div class="pol-row"><span class="pol-t">12–24 小時</span><span class="pol-p pol-half">退 50%</span></div>
+        <div class="pol-row"><span class="pol-t">6–12 小時</span><span class="pol-p pol-part">退 20%</span></div>
+        <div class="pol-row"><span class="pol-t">6 小時內</span><span class="pol-p pol-none">不退款</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MY BOOKINGS -->
+<div class="page" id="p-mybk">
+  <div class="mybk-header">
+    <div class="sec-hd" style="margin-bottom:0;border:none;padding:0;">
+      <h2>我的預約</h2>
+    </div>
+    <div class="mybk-view-toggle">
+      <button class="vt-btn on" id="vtCal" onclick="setView('cal')">📅 月曆</button>
+      <button class="vt-btn" id="vtList" onclick="setView('list')">☰ 清單</button>
+    </div>
+  </div>
+
+  <!-- 月曆視圖 -->
+  <div id="mybkCal" class="mybk-view">
+    <div class="mybk-cal-nav">
+      <button class="cal-nb" onclick="mybkPM()">‹</button>
+      <div>
+        <div class="mybk-cal-month" id="mybkMonth"></div>
+        <div class="mybk-cal-sub" id="mybkSub"></div>
+      </div>
+      <button class="cal-nb" onclick="mybkNM()">›</button>
+    </div>
+    <div class="mybk-cal-outer">
+      <div class="mybk-dow-row">
+        <div class="mybk-dow">日</div><div class="mybk-dow">一</div>
+        <div class="mybk-dow">二</div><div class="mybk-dow">三</div>
+        <div class="mybk-dow">四</div><div class="mybk-dow">五</div>
+        <div class="mybk-dow">六</div>
+      </div>
+      <div id="mybkCalBody" class="mybk-cal-body"></div>
+    </div>
+    <!-- Day detail panel -->
+    <div id="mybkDayDetail" class="mybk-day-detail" style="display:none;"></div>
+  </div>
+
+  <!-- 清單視圖 -->
+  <div id="mybkList" class="mybk-view" style="display:none;">
+    <div class="bk-tabs">
+      <button class="bktab on" onclick="filterBk('all',this)">全部</button>
+      <button class="bktab" onclick="filterBk('upcoming',this)">待上課</button>
+      <button class="bktab" onclick="filterBk('done',this)">已完成</button>
+      <button class="bktab" onclick="filterBk('cancelled',this)">已取消</button>
+    </div>
+    <div class="bk-list" id="bkList"></div>
+  </div>
+
+  <!-- Google Calendar export note -->
+  <div class="gcal-bar">
+    <span class="gcal-icon">📆</span>
+    <div>
+      <div class="gcal-title">同步至 Google 日曆</div>
+      <div class="gcal-sub">點擊將待上課課程一鍵匯出至 Google 日曆</div>
+    </div>
+    <button class="gcal-btn" onclick="exportToGcal()">匯出課程</button>
+  </div>
+</div>
+
+<!-- BALANCE -->
+<div class="page" id="p-bal">
+  <div class="sec-hd"><h2>帳戶餘額</h2></div>
+  <div class="bal-hero">
+    <div class="bal-hero-lbl">ACCOUNT BALANCE</div>
+    <div class="bal-hero-val" id="balBig">NT$0</div>
+    <div class="bal-hero-plan" id="balPlan">尚未購買方案</div>
+    <div class="bal-hero-exp" id="balExp"></div>
+    <div class="bal-split-row">
+      <div class="bal-split">
+        <div class="bal-split-lbl">✅ 可用餘額</div>
+        <div class="bal-split-val avail" id="balAvail">NT$0</div>
+      </div>
+      <div class="bal-split-div"></div>
+      <div class="bal-split">
+        <div class="bal-split-lbl">🔒 已鎖定</div>
+        <div class="bal-split-val locked" id="balLocked">NT$0</div>
+        <div class="bal-split-sub" id="balLockedSub"></div>
+      </div>
+    </div>
+    <div class="bal-deduct-note" id="balDeductNote"></div>
+  </div>
+  <div class="bal-stats">
+    <div class="bal-stat"><div class="bal-stat-lbl">本月已結算</div><div class="bal-stat-val" id="statUsed">NT$0</div></div>
+    <div class="bal-stat"><div class="bal-stat-lbl">待上課</div><div class="bal-stat-val" id="statBk">0 堂</div></div>
+    <div class="bal-stat"><div class="bal-stat-lbl">方案剩餘</div><div class="bal-stat-val" id="statDays">—</div></div>
+  </div>
+  <!-- 鎖定說明 -->
+  <div class="locked-explain" id="lockedExplain" style="display:none;">
+    <div class="le-title">🔒 已鎖定金額說明</div>
+    <div class="le-body" id="leBody"></div>
+  </div>
+  <div class="box">
+    <div class="box-title">交易紀錄</div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="overlay" id="payOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closePayModal()">✕</button>
+    <div id="payForm">
+      <div class="modal-title">付款</div>
+      <div class="modal-sub" id="payModalSub"></div>
+      <div class="field"><label>卡號</label><input id="ccnum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+      <div class="field-row">
+        <div class="field"><label>有效期限</label><input id="ccexp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"></div>
+        <div class="field"><label>安全碼</label><input id="cccvv" placeholder="123" maxlength="3"></div>
+      </div>
+      <div class="field"><label>持卡人姓名</label><input id="ccname" placeholder="與卡面相同"></div>
+      <button class="modal-btn" onclick="submitPay()">確認付款</button>
+      <button class="modal-quick" onclick="quickPay()">⚡ 測試卡快速體驗</button>
+    </div>
+    <div id="paySuccess" style="display:none;">
+      <div class="success-box">
+        <div class="success-icon">✦</div>
+        <div class="success-title">付款成功</div>
+        <div class="success-sub">方案已啟用，餘額已入帳</div>
+        <div class="receipt" id="receiptBox"></div>
+        <button class="done-btn" onclick="payDone()">開始預約教室</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING CONFIRM -->
+<div class="overlay" id="bkOverlay">
+  <div class="modal" style="max-width:420px;">
+    <button class="modal-close" onclick="closeBkModal()">✕</button>
+    <div class="conf-icon">📋</div>
+    <div class="modal-title" style="text-align:center;">確認預約</div>
+    <div class="conf-rows" id="confRows"></div>
+    <div class="conf-charge">
+      <div class="cc-lbl">本次扣款</div>
+      <div class="cc-val" id="confCharge">—</div>
+      <div class="cc-after" id="confAfter"></div>
+    </div>
+    <div class="code-note">🔐 門禁密碼於課前 3 小時發送至您的 LINE</div>
+    <div class="conf-btns">
+      <button class="conf-cancel" onclick="closeBkModal()">取消</button>
+      <button class="conf-ok" onclick="doBook()">確認</button>
+    </div>
+  </div>
+</div></div>
+<script>const DB_KEY='wpm_v2';
+const ADMIN={email:'admin@studio.com',pwd:'admin2026'};
+let CU=null,CE=null;
+function getDB(){try{const s=localStorage.getItem(DB_KEY);return s?JSON.parse(s):{teachers:{}};}catch(e){return{teachers:{}};}}
+function saveDB(db){try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch(e){}}
+function saveUser(){if(!CU||!CE)return;const db=getDB();db.teachers[CE]=CU;saveDB(db);}
+function seedDemo(){
+  const db=getDB();
+  if(!db.teachers['wang@studio.com']){const exp=new Date();exp.setMonth(exp.getMonth()+12);db.teachers['wang@studio.com']={pwd:'demo123',name:'王大明',phone:'0912-345-678',instrument:'鋼琴',balance:12200,locked:1080,plan:'bamboo',planName:'Studio Pro',planExpiry:exp.toLocaleDateString('zh-TW'),balHistory:[{desc:'購買 Studio Pro',date:new Date().toLocaleDateString('zh-TW'),amt:12200,plus:true}],bookings:[{id:'bk1',room:'W',date:'2026-04-30',slot:'15:00',dur:60,charge:180,status:'upcoming',student:'陳小明',groupId:null,code:'3847'},{id:'bk2',room:'D',date:'2026-04-18',slot:'10:00',dur:90,charge:240,status:'done',student:'',groupId:null,code:'1234'}],recurringGroups:[]};}
+  if(!db.teachers['chen@studio.com']){const exp2=new Date();exp2.setMonth(exp2.getMonth()+6);db.teachers['chen@studio.com']={pwd:'demo123',name:'陳美玲',phone:'0912-888-777',instrument:'小提琴',balance:5400,plan:'pine',planName:'Regular',planExpiry:exp2.toLocaleDateString('zh-TW'),balHistory:[{desc:'購買 Regular',date:'2026-04-01',amt:5400,plus:true}],bookings:[],recurringGroups:[]};}
+  saveDB(db);
+}
+seedDemo();</script>
+<script>// ── DB ──
+
+
+
+
+
+
+
+
+
+
+// ── ROLE SWITCH ──
+let currentRole = 'teacher';
+function switchRole(role){
+  currentRole = role;
+  document.getElementById('roleTeacherBtn').classList.toggle('active', role==='teacher');
+  document.getElementById('roleAdminBtn').classList.toggle('active',   role==='admin');
+  document.getElementById('teacherSection').style.display = role==='teacher' ? 'block' : 'none';
+  document.getElementById('adminSection').style.display   = role==='admin'   ? 'block' : 'none';
+  // reset errors
+  document.getElementById('tErr').classList.remove('show');
+  document.getElementById('aErr').classList.remove('show');
+}
+
+// ── REGISTER/LOGIN TOGGLE ──
+function showRegister(){
+  document.getElementById('teacherLoginView').classList.add('hide');
+  document.getElementById('teacherRegisterView').classList.add('show');
+}
+function showLogin(){
+  document.getElementById('teacherLoginView').classList.remove('hide');
+  document.getElementById('teacherRegisterView').classList.remove('show');
+  document.getElementById('rErr').classList.remove('show');
+}
+
+// ── DEMO ──
+let demoOpen = false;
+function toggleDemo(){
+  demoOpen = !demoOpen;
+  document.getElementById('demoAccounts').classList.toggle('show', demoOpen);
+}
+function fillDemo(email, pwd){
+  document.getElementById('tEmail').value = email;
+  document.getElementById('tPwd').value   = pwd;
+  document.getElementById('demoAccounts').classList.remove('show');
+  demoOpen = false;
+}
+function fillAdminDemo(){
+  document.getElementById('aEmail').value = ADMIN.email;
+  document.getElementById('aPwd').value   = ADMIN.pwd;
+}
+
+// ── TEACHER LOGIN ──
+function teacherLogin(){
+  const email = document.getElementById('tEmail').value.trim().toLowerCase();
+  const pwd   = document.getElementById('tPwd').value;
+  const err   = document.getElementById('tErr');
+  err.classList.remove('show');
+  const db = getDB();
+  if(db.teachers[email] && db.teachers[email].pwd === pwd){
+    // Store session
+    try{ sessionStorage.setItem('wpm_ce', email); }catch(e){}
+    showToast('登入成功，歡迎回來 ' + db.teachers[email].name + ' 老師！');
+    setTimeout(()=>{ launchPortal(email); }, 800);
+  } else {
+    err.classList.add('show');
+  }
+}
+
+// ── TEACHER REGISTER ──
+function teacherRegister(){
+  const name  = document.getElementById('rName').value.trim();
+  const email = document.getElementById('rEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('rPhone').value.trim();
+  const inst  = document.getElementById('rInstrument').value.trim();
+  const pwd   = document.getElementById('rPwd').value;
+  const pwd2  = document.getElementById('rPwd2').value;
+  const err   = document.getElementById('rErr');
+  err.classList.remove('show');
+  err.textContent = '請確認所有欄位正確';
+
+  if(!name||!email||!phone||!pwd){ err.textContent='請填寫所有必填欄位 *'; err.classList.add('show'); return; }
+  if(pwd.length < 6){ err.textContent='密碼至少需要 6 個字元'; err.classList.add('show'); return; }
+  if(pwd !== pwd2){ err.textContent='兩次密碼不相符'; err.classList.add('show'); return; }
+
+  const db = getDB();
+  if(db.teachers[email]){ err.textContent='此信箱已被註冊'; err.classList.add('show'); return; }
+
+  db.teachers[email] = {
+    pwd, name, phone, instrument: inst||'未填',
+    balance:0, plan:null, planName:'', planExpiry:'',
+    balHistory:[], bookings:[], recurringGroups:[],
+    joinDate: new Date().toLocaleDateString('zh-TW')
+  };
+  saveDB(db);
+  try{ sessionStorage.setItem('wpm_ce', email); }catch(e){}
+  showToast('帳號建立成功！歡迎 ' + name + ' 老師');
+  setTimeout(()=>{ launchPortal(email); }, 800);
+}
+
+// ── ADMIN LOGIN ──
+function adminLogin(){
+  const email = document.getElementById('aEmail').value.trim().toLowerCase();
+  const pwd   = document.getElementById('aPwd').value;
+  const err   = document.getElementById('aErr');
+  err.classList.remove('show');
+  if(email === ADMIN.email && pwd === ADMIN.pwd){
+    try{ sessionStorage.setItem('wpm_admin', '1'); }catch(e){}
+    showToast('場務管理登入成功');
+    setTimeout(()=>{ showToast('場務管理系統即將開放'); }, 800);
+  } else {
+    err.classList.add('show');
+  }
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// Keyboard shortcut: Enter key
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    if(currentRole==='teacher'){
+      const rv = document.getElementById('teacherRegisterView');
+      if(rv.classList.contains('show')) teacherRegister();
+      else teacherLogin();
+    } else {
+      adminLogin();
+    }
+  }
+});
+));document.getElementById('loginScreen').style.display='none';document.getElementById('portalScreen').style.display='block';updNav();renderRooms();renderCal();updBsum();sw('buy');}</script>
+<script>const PLANS={
+  trial:{name:'Starter',icon:'🌱',price:980,balance:980,gift:0,validity:3},
+  pine:{name:'Regular',icon:'🌲',price:4800,balance:5400,gift:600,validity:6},
+  bamboo:{name:'Studio Pro',icon:'🎋',price:9800,balance:12200,gift:2400,validity:12},
+  plum:{name:'Resident',icon:'🌸',price:19800,balance:25800,gift:6000,validity:18},
+};
+const ROOMS=[{id:'W',label:'鋼琴・吉他'},{id:'O',label:'鋼琴・吉他'},{id:'R',label:'多功能'},{id:'D',label:'爵士鼓'},{id:'S',label:'鋼琴・吉他'},{id:'M',label:'多功能'},{id:'M+',label:'多功能（大）'}];
+const mn=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const wk=['日','一','二','三','四','五','六'];
+const durL={30:'30 分鐘',60:'1 小時',90:'1.5 小時',120:'2 小時',180:'3 小時',240:'4 小時'};
+const mo3=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+let BS={room:null,date:null,slot:null,slotRate:0,dur:60};
+let RS={on:false,freq:'weekly',weeks:12,student:''};
+let selPlanKey=null;
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+let bkFilter='all';
+
+
+
+
+
+
+seedDemo();
+function updNav(){const _navAvail=Math.max(0,(CU?.balance||0)-(CU?.locked||0));document.getElementById('navBal').textContent='NT$'+_navAvail.toLocaleString();document.getElementById('navAv').textContent=(CU?.name||'?')[0];document.getElementById('navNm').textContent=(CU?.name||'')+'老師';}
+function sw(t){document.querySelectorAll('.ntab').forEach((b,i)=>b.classList.toggle('on',['buy','book','mybk','bal'][i]===t));document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('p-'+t).classList.add('on');if(t==='book'){renderRooms();renderCal();updBsum();}if(t==='mybk'){if(mybkView==='cal')renderMybkCal();else renderBk();}if(t==='bal')renderBal();}
+function logout(){saveUser();CU=null;CE=null;document.getElementById('portalScreen').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('tEmail').value='';document.getElementById('tPwd').value='';document.getElementById('tErr').classList.remove('show');}
+function selPlan(k){selPlanKey=k;document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('sel'));document.getElementById('pc-'+k).classList.add('sel');const p=PLANS[k];document.getElementById('buySummary').innerHTML=`<div class="bsr"><span class="bsk">方案</span><span class="bsv">${p.icon} ${p.name}</span></div><div class="bsr"><span class="bsk">付款金額</span><span class="bsv">NT$${p.price.toLocaleString()}</span></div>${p.gift>0?`<div class="bsr"><span class="bsk">贈送額度</span><span class="bsv g">＋NT$${p.gift.toLocaleString()}</span></div>`:''}<div class="bsr"><span class="bsk">帳戶入帳</span><span class="bsv g">NT$${p.balance.toLocaleString()}</span></div><div class="bsr"><span class="bsk">有效期限</span><span class="bsv">${p.validity} 個月</span></div>`;document.getElementById('buyFlow').classList.add('on');document.getElementById('payModalSub').textContent=`${p.icon} ${p.name}・NT$${p.price.toLocaleString()}`;}
+function selPM(el){document.querySelectorAll('.pm').forEach(p=>p.classList.remove('on'));el.classList.add('on');}
+function openPayModal(){if(!selPlanKey)return;document.getElementById('payForm').style.display='block';document.getElementById('paySuccess').style.display='none';document.getElementById('payOverlay').classList.add('on');}
+function closePayModal(){document.getElementById('payOverlay').classList.remove('on');}
+function fmtCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();}
+function fmtExp(el){let v=el.value.replace(/\D/g,'');if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2,4);el.value=v;}
+function quickPay(){document.getElementById('ccnum').value='4242 4242 4242 4242';document.getElementById('ccexp').value='12/28';document.getElementById('cccvv').value='123';document.getElementById('ccname').value='王大明老師';submitPay();}
+function submitPay(){const ccn=document.getElementById('ccnum').value.replace(/\s/g,'');if(ccn.length<16){alert('請輸入完整卡號');return;}const p=PLANS[selPlanKey];setTimeout(()=>{CU.balance=(CU.balance||0)+p.balance;CU.plan=selPlanKey;CU.planName=p.name;const exp=new Date();exp.setMonth(exp.getMonth()+p.validity);CU.planExpiry=exp.toLocaleDateString('zh-TW');CU.balHistory=CU.balHistory||[];CU.balHistory.unshift({desc:`購買 ${p.icon} ${p.name}`,date:new Date().toLocaleDateString('zh-TW'),amt:p.balance,plus:true});saveUser();updNav();document.getElementById('receiptBox').innerHTML=`<div class="rct-row"><span class="rct-k">方案</span><span class="rct-v">${p.icon} ${p.name}</span></div><div class="rct-row"><span class="rct-k">付款</span><span class="rct-v">NT$${p.price.toLocaleString()}</span></div>${p.gift>0?`<div class="rct-row"><span class="rct-k">贈送</span><span class="rct-v g">＋NT$${p.gift.toLocaleString()}</span></div>`:''}<div class="rct-row"><span class="rct-k">入帳</span><span class="rct-v g">NT$${p.balance.toLocaleString()}</span></div><div class="rct-row"><span class="rct-k">有效期至</span><span class="rct-v">${CU.planExpiry}</span></div>`;document.getElementById('payForm').style.display='none';document.getElementById('paySuccess').style.display='block';},700);}
+function payDone(){saveUser();closePayModal();selPlanKey=null;document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('sel'));document.getElementById('buyFlow').classList.remove('on');sw('book');}
+function renderRooms(){document.getElementById('roomsGrid').innerHTML=ROOMS.map(r=>`<div class="room-btn${BS.room===r.id?' on':''}" onclick="selRoom('${r.id}')"><div class="room-id">${r.id}</div><div class="room-lbl">${r.label}</div></div>`).join('');}
+function selRoom(id){BS.room=id;renderRooms();updBsum();}
+function renderCal(){document.getElementById('calMonth').textContent=`${calY} 年 ${calM+1} 月`;const first=new Date(calY,calM,1).getDay();const days=new Date(calY,calM+1,0).getDate();const today=new Date();let h='';['日','一','二','三','四','五','六'].forEach(d=>{h+=`<div class="cal-dow">${d}</div>`;});for(let i=0;i<first;i++)h+=`<div class="cal-day"></div>`;for(let d=1;d<=days;d++){const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const dt=new Date(calY,calM,d);const past=dt<new Date(today.getFullYear(),today.getMonth(),today.getDate());const tod=d===today.getDate()&&calM===today.getMonth()&&calY===today.getFullYear();h+=`<div class="cal-day${past?' disabled':''}${tod?' today':''}${BS.date===ds?' on':''}" ${!past?`onclick="selDate('${ds}')"`:''} >${d}</div>`;}document.getElementById('calGrid').innerHTML=h;}
+function pM(){calM--;if(calM<0){calM=11;calY--;}renderCal();}
+function nM(){calM++;if(calM>11){calM=0;calY++;}renderCal();}
+function selDate(d){BS.date=d;renderCal();updBsum();}
+function selSlot(el,slot,rate){document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');BS.slot=slot;BS.slotRate=rate;updBsum();}
+function selDur(el,m){document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');BS.dur=m;updBsum();}
+function addMins(slot,mins){const[h,m]=slot.split(':').map(Number);const t=h*60+m+mins;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
+function calcCharge(){return BS.slot&&BS.dur?Math.round(BS.slotRate*BS.dur/60):0;}
+function togRec(){RS.on=!RS.on;document.getElementById('recSw').classList.toggle('on',RS.on);document.getElementById('recOpts').classList.toggle('on',RS.on);updBsum();}
+function selFreq(el,f){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');RS.freq=f;updBsum();}
+function selWks(el,w){document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');RS.weeks=w;updBsum();}
+function getRecDates(){if(!BS.date)return[];const step={weekly:7,biweekly:14,monthly:30}[RS.freq];const dates=[];let d=new Date(BS.date);for(let i=0;i<RS.weeks;i++){dates.push(d.toISOString().split('T')[0]);d=new Date(d.getTime()+step*86400000);}return dates;}
+function updBsum(){RS.student=document.getElementById('recStu')?.value||'';const charge=calcCharge();const tot=RS.on?charge*RS.weeks:charge;const bal=CU?.balance||0;const after=bal-tot;document.getElementById('bs-room').textContent=BS.room||'—';if(BS.date){const d=new Date(BS.date);document.getElementById('bs-date').textContent=`${mn[d.getMonth()]}${d.getDate()}日（週${wk[d.getDay()]}）`;}else document.getElementById('bs-date').textContent='—';document.getElementById('bs-slot').textContent=BS.slot?(BS.slot+'–'+addMins(BS.slot,BS.dur)):'—';document.getElementById('bs-dur').textContent=durL[BS.dur]||'1 小時';document.getElementById('bs-rec').textContent=RS.on?`每週 × ${RS.weeks} 次`:'單次';document.getElementById('bs-charge').textContent=charge>0?`NT$${tot.toLocaleString()}`:'—';
+  const _total=CU?.balance||0;
+  const _lk=CU?.locked||0;
+  const _av=Math.max(0,_total-_lk);
+  document.getElementById('bs-total').textContent='NT$'+_total.toLocaleString();
+  document.getElementById('bs-locked-amt').textContent='NT$'+_lk.toLocaleString();
+  document.getElementById('bs-avail').textContent='NT$'+_av.toLocaleString();const avail2=Math.max(0,(CU?.balance||0)-(CU?.locked||0));
+  const afterAvail=avail2-tot;
+  document.getElementById('bs-after').textContent=charge>0?`扣款後可用餘額 NT$${afterAvail.toLocaleString()}`:'';;const avail3=Math.max(0,(CU?.balance||0)-(CU?.locked||0));const insuf=charge>0&&(avail3-tot)<0;document.getElementById('bwarn').classList.toggle('on',insuf);document.getElementById('bookBtn').disabled=!(BS.room&&BS.date&&BS.slot&&charge>0&&!insuf);if(RS.on&&BS.slot&&BS.date){const dates=getRecDates();const fl={weekly:'每週',biweekly:'每兩週',monthly:'每月'}[RS.freq];const stu=RS.student?`（${RS.student}）`:'';document.getElementById('recPrev').innerHTML=`${fl}循環${stu}<br>教室 ${BS.room||'—'}・${BS.slot||'—'}–${addMins(BS.slot||'00:00',BS.dur)}<br>共 ${dates.length} 次・首次 ${dates[0]}・末次 ${dates[dates.length-1]}<br>每次 NT$${charge.toLocaleString()}・共 NT$${tot.toLocaleString()}`;}}
+function openBkModal(){const charge=calcCharge();const tot=RS.on?charge*RS.weeks:charge;const after=(CU?.balance||0)-tot;const d=new Date(BS.date);const fl={weekly:'每週',biweekly:'每兩週',monthly:'每月'}[RS.freq];document.getElementById('confRows').innerHTML=`<div class="conf-row"><span class="conf-k">教室</span><span class="conf-v">${BS.room}</span></div><div class="conf-row"><span class="conf-k">日期</span><span class="conf-v">${mn[d.getMonth()]}${d.getDate()}日（週${wk[d.getDay()]}）</span></div><div class="conf-row"><span class="conf-k">時段</span><span class="conf-v">${BS.slot}–${addMins(BS.slot,BS.dur)}</span></div>${RS.on?`<div class="conf-row"><span class="conf-k">循環</span><span class="conf-v">${fl} × ${RS.weeks} 次</span></div>`:''}${RS.student?`<div class="conf-row"><span class="conf-k">學生</span><span class="conf-v">${RS.student}</span></div>`:''}`;document.getElementById('confCharge').textContent=`NT$${tot.toLocaleString()}`;document.getElementById('confAfter').textContent=`扣款後餘額 NT$${after.toLocaleString()}`;document.getElementById('bkOverlay').classList.add('on');}
+function closeBkModal(){document.getElementById('bkOverlay').classList.remove('on');}
+function doBook(){const charge=calcCharge();const tot=RS.on?charge*RS.weeks:charge;CU.locked=(CU.locked||0)+tot; // 鎖定，不扣款CU.balHistory=CU.balHistory||[];CU.balHistory.unshift({desc:`🔒 鎖定 ${BS.room}${RS.on?` × ${RS.weeks}次（循環）`:''}`,date:new Date().toLocaleDateString('zh-TW'),amt:tot,plus:false,locked:true});CU.bookings=CU.bookings||[];if(RS.on){const gid='g'+Date.now();CU.recurringGroups=CU.recurringGroups||[];CU.recurringGroups.push({id:gid,room:BS.room,slot:BS.slot,dur:BS.dur,charge,weeks:RS.weeks,freq:RS.freq,student:RS.student});getRecDates().forEach((dt,i)=>CU.bookings.push({id:'bk'+Date.now()+i,room:BS.room,date:dt,slot:BS.slot,dur:BS.dur,charge,status:'upcoming',student:RS.student,groupId:gid,code:Math.floor(1000+Math.random()*9000).toString()}));}else{CU.bookings.push({id:'bk'+Date.now(),room:BS.room,date:BS.date,slot:BS.slot,dur:BS.dur,charge,status:'upcoming',student:RS.student,groupId:null,code:Math.floor(1000+Math.random()*9000).toString()});}saveUser();updNav();closeBkModal();sw('mybk');}
+function filterBk(f,el){bkFilter=f;document.querySelectorAll('.bktab').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderBk();}
+function refundAmt(charge,dateStr,slot){const hrs=(new Date(`${dateStr}T${slot}:00`)-new Date())/3600000;if(hrs>=24)return charge;if(hrs>=12)return Math.round(charge*.5);if(hrs>=6)return Math.round(charge*.2);return 0;}
+function refundLbl(charge,dateStr,slot){const hrs=(new Date(`${dateStr}T${slot}:00`)-new Date())/3600000;if(hrs>=24)return'全額退回';if(hrs>=12)return'退 50%';if(hrs>=6)return'退 20%';return'不退款';}
+function renderBk(){const bks=(CU?.bookings||[]).filter(b=>bkFilter==='all'||b.status===bkFilter);if(!bks.length){document.getElementById('bkList').innerHTML='<div class="empty"><div class="empty-icon">◇</div><div class="empty-text">目前沒有預約紀錄</div></div>';return;}const groups={};const singles=[];bks.forEach(b=>{if(b.groupId)(groups[b.groupId]=groups[b.groupId]||[]).push(b);else singles.push(b);});let h=singles.map(b=>renderCard(b)).join('');Object.entries(groups).forEach(([gid,gbks])=>{const g=(CU.recurringGroups||[]).find(r=>r.id===gid);if(!g)return;const up=gbks.filter(b=>b.status==='upcoming').length;h+=`<div><div class="rec-grp-hd"><div><div class="rec-grp-info">循環・${g.room}・${g.slot}–${addMins(g.slot,g.dur)}${g.student?'・'+g.student:''}</div><div class="rec-grp-sub">共 ${gbks.length} 次・待上課 ${up} 次</div></div><button class="cancel-btn" onclick="cancelGrp('${gid}')">全部取消</button></div><div class="rec-items">${gbks.map(b=>`<div class="rec-item"><span class="ri-date">${new Date(b.date).toLocaleDateString('zh-TW',{month:'short',day:'numeric',weekday:'short'})}</span><div style="display:flex;gap:6px;align-items:center;"><span class="st-badge ${({upcoming:'st-up',done:'st-done',cancelled:'st-cancel'})[b.status]}">${({upcoming:'待上課',done:'已完成',cancelled:'已取消'})[b.status]}</span>${b.status==='upcoming'?`<button class="cancel-btn" onclick="cancelSingle('${b.id}','${gid}')">取消</button>`:''}</div></div>`).join('')}</div></div>`;});document.getElementById('bkList').innerHTML=h;}
+function renderCard(b){const d=new Date(b.date);const hrs=(new Date(`${b.date}T${b.slot}:00`)-new Date())/3600000;const stCls={upcoming:'st-up',done:'st-done',cancelled:'st-cancel'}[b.status];const stTxt={upcoming:'待上課',done:'已完成',cancelled:'已取消'}[b.status];const codeHtml=b.status==='upcoming'?(hrs<=3&&hrs>0?`<div class="bk-code-wrap"><div class="bk-code-lbl">門禁密碼</div><div class="bk-code">${b.code}</div></div>`:`<div class="bk-pending">🔐 課前 3 小時發送至 LINE</div>`):'';const actHtml=b.status==='upcoming'?`<div class="bk-actions"><button class="cancel-btn" onclick="cancelBk('${b.id}')">取消（${refundLbl(b.charge,b.date,b.slot)}）</button></div>`:'';return`<div class="bk-card${b.status==='cancelled'?' cancelled':''}"><div class="bk-date-col"><div class="bk-month">${mo3[d.getMonth()]}</div><div class="bk-day">${d.getDate()}</div><div class="bk-dow">週${wk[d.getDay()]}</div></div><div class="bk-vsep"></div><div class="bk-info"><div class="bk-top"><div class="bk-rt">教室 ${b.room}・${b.slot}–${addMins(b.slot,b.dur)}</div><span class="st-badge ${stCls}">${stTxt}</span></div><div class="bk-meta">${b.student?'學生：'+b.student+'・':''}${durL[b.dur]||''}</div><div class="bk-charge">NT$${b.charge.toLocaleString()}</div>${codeHtml}${actHtml}</div></div>`;}
+function cancelBk(id){
+  const b=(CU.bookings||[]).find(x=>x.id===id);if(!b)return;
+  const ref=refundAmt(b.charge,b.date,b.slot);
+  const penalty=b.charge-ref;
+  if(!confirm(`取消預約？\n違約金：NT$${penalty.toLocaleString()}\n解鎖金額：NT$${ref.toLocaleString()}`))return;
+  b.status='cancelled';
+  CU.locked=Math.max(0,(CU.locked||0)-b.charge);
+  CU.balHistory=CU.balHistory||[];
+  if(penalty>0){CU.balance=Math.max(0,(CU.balance||0)-penalty);CU.balHistory.unshift({desc:`💸 違約金 教室${b.room} ${b.date}`,date:new Date().toLocaleDateString('zh-TW'),amt:penalty,plus:false});}
+  if(ref>0){CU.balHistory.unshift({desc:`🔓 解鎖 教室${b.room} ${b.date}`,date:new Date().toLocaleDateString('zh-TW'),amt:ref,plus:true,unlocked:true});}
+  saveUser();updNav();renderBk();
+  if(typeof renderMybkCal==='function')renderMybkCal();
+}
+function cancelGrp(gid){const gbks=(CU.bookings||[]).filter(b=>b.groupId===gid&&b.status==='upcoming');let tot=0;gbks.forEach(b=>{tot+=refundAmt(b.charge,b.date,b.slot);b.status='cancelled';});CU.balance+=tot;CU.balHistory.unshift({desc:'取消循環預約',date:new Date().toLocaleDateString('zh-TW'),amt:tot,plus:true});saveUser();updNav();renderBk();}
+function cancelSingle(id,gid){
+  const b=(CU.bookings||[]).find(x=>x.id===id);if(!b)return;
+  const ref=refundAmt(b.charge,b.date,b.slot);const penalty=b.charge-ref;
+  if(!confirm(`取消此次？\n違約金：NT$${penalty.toLocaleString()}\n解鎖：NT$${ref.toLocaleString()}`))return;
+  b.status='cancelled';
+  CU.locked=Math.max(0,(CU.locked||0)-b.charge);
+  CU.balHistory=CU.balHistory||[];
+  if(penalty>0){CU.balance=Math.max(0,(CU.balance||0)-penalty);CU.balHistory.unshift({desc:`💸 違約金 教室${b.room} ${b.date}`,date:new Date().toLocaleDateString('zh-TW'),amt:penalty,plus:false});}
+  if(ref>0){CU.balHistory.unshift({desc:`🔓 解鎖 教室${b.room} ${b.date}`,date:new Date().toLocaleDateString('zh-TW'),amt:ref,plus:true,unlocked:true});}
+  saveUser();updNav();renderBk();
+}
+function checkAutoDeduct(){
+  // 模擬排程：課後24小時自動結算
+  const now=new Date();
+  let changed=false;
+  (CU?.bookings||[]).forEach(b=>{
+    if(b.status==='upcoming'&&!b.deducted){
+      const courseEnd=new Date(b.date+'T'+addMins(b.slot,b.dur)+':00');
+      const hoursAfter=(now-courseEnd)/3600000;
+      if(hoursAfter>=24){
+        // 自動結算
+        b.deducted=true;b.status='done';
+        CU.balance=Math.max(0,(CU.balance||0)-b.charge);
+        CU.locked=Math.max(0,(CU.locked||0)-b.charge);
+        CU.balHistory=CU.balHistory||[];
+        CU.balHistory.unshift({desc:`✅ 結算 教室${b.room} ${b.date}`,date:now.toLocaleDateString('zh-TW'),amt:b.charge,plus:false,settled:true});
+        changed=true;
+      }
+    }
+  });
+  if(changed){saveUser();updNav();}
+}
+
+function renderBal(){
+  checkAutoDeduct();
+  const bal=CU?.balance||0;
+  const locked=CU?.locked||0;
+  const avail=bal-locked;
+  document.getElementById('balBig').textContent='NT$'+bal.toLocaleString();
+  document.getElementById('balAvail').textContent='NT$'+Math.max(0,avail).toLocaleString();
+  document.getElementById('balLocked').textContent='NT$'+locked.toLocaleString();
+  document.getElementById('balPlan').textContent=CU?.planName||'尚未購買方案';
+  document.getElementById('balExp').textContent=CU?.planExpiry?'有效期至 '+CU.planExpiry:'';
+
+  // 鎖定明細
+  const upBks=(CU?.bookings||[]).filter(b=>b.status==='upcoming');
+  if(locked>0&&upBks.length){
+    document.getElementById('lockedExplain').style.display='block';
+    const rows=upBks.slice(0,5).map(b=>{
+      const d=new Date(b.date);
+      const hrs=(new Date(b.date+'T'+b.slot+':00')-new Date())/3600000;
+      const deductIn=hrs>24?`課後約 ${Math.round(hrs/24)} 天結算`:`即將結算`;
+      return`<div class="le-row"><span class="le-date">${d.getMonth()+1}/${d.getDate()} 教室${b.room} ${b.slot} · ${deductIn}</span><span class="le-amt">NT$${b.charge.toLocaleString()}</span></div>`;
+    }).join('');
+    document.getElementById('leBody').innerHTML=rows+(upBks.length>5?`<div style="font-size:11px;color:var(--ink3);margin-top:6px;">...共 ${upBks.length} 筆鎖定中</div>`:'');
+  } else {
+    document.getElementById('lockedExplain').style.display='none';
+  }
+
+  // 下一筆結算提示
+  const nextSettle=upBks.find(b=>{const courseEnd=new Date(b.date+'T'+addMins(b.slot,b.dur)+':00');return (new Date()-courseEnd)/3600000<24&&(new Date()-courseEnd)>0;});
+  document.getElementById('balDeductNote').textContent=nextSettle?`⏱ 教室${nextSettle.room} ${nextSettle.date} ${nextSettle.slot} 課後24小時將自動扣款 NT$${nextSettle.charge.toLocaleString()}`:'';
+
+  // 月統計（已結算）
+  const now=new Date();const m=now.getMonth(),y=now.getFullYear();
+  const settled=(CU?.bookings||[]).filter(b=>{const d=new Date(b.date);return d.getMonth()===m&&d.getFullYear()===y&&b.deducted;});
+  const upcoming=(CU?.bookings||[]).filter(b=>b.status==='upcoming');
+  document.getElementById('statUsed').textContent='NT$'+settled.reduce((s,b)=>s+b.charge,0).toLocaleString();
+  document.getElementById('statBk').textContent=upcoming.length+' 堂';
+  if(CU?.planExpiry){const days=Math.max(0,Math.round((new Date(CU.planExpiry)-now)/86400000));document.getElementById('statDays').textContent=days+' 天';}
+
+  // 交易紀錄
+  const hist=CU?.balHistory||[];
+  document.getElementById('histList').innerHTML=hist.length?hist.map(h=>{
+    const cls=h.settled?'h-minus':h.locked?'hist-locked':h.unlocked?'hist-unlock':h.plus?'h-plus':'h-minus';
+    const sign=h.locked?'🔒':h.unlocked?'🔓':h.settled?'✅':h.plus?'＋':'－';
+    const amtTxt=h.locked||h.unlocked?`NT$${h.amt.toLocaleString()}`:(h.plus?'＋':'－')+'NT$'+Math.abs(h.amt).toLocaleString();
+    return`<div class="hist-item"><div><div class="hist-desc">${h.desc}</div><div class="hist-date">${h.date}</div></div><div class="hist-amt ${cls}">${sign} NT$${h.amt.toLocaleString()}</div></div>`;
+  }).join(''):'<div class="empty"><div class="empty-icon">◇</div><div class="empty-text">尚無紀錄</div></div>';
+}
+const _db=getDB();CE='wang@studio.com';CU=JSON.parse(JSON.stringify(_db.teachers[CE]||{}));updNav();renderRooms();renderCal();updBsum();
+
+// ══ MY BOOKINGS CALENDAR VIEW ══
+let mybkY = new Date().getFullYear();
+let mybkM = new Date().getMonth();
+let mybkView = 'cal';
+let mybkSelDate = null;
+
+function setView(v) {
+  mybkView = v;
+  document.getElementById('vtCal').classList.toggle('on', v==='cal');
+  document.getElementById('vtList').classList.toggle('on', v==='list');
+  document.getElementById('mybkCal').style.display  = v==='cal'  ? 'block' : 'none';
+  document.getElementById('mybkList').style.display = v==='list' ? 'block' : 'none';
+  if(v==='cal')  renderMybkCal();
+  if(v==='list') renderBk();
+}
+
+function mybkPM() { mybkM--; if(mybkM<0){mybkM=11;mybkY--;} renderMybkCal(); }
+function mybkNM() { mybkM++; if(mybkM>11){mybkM=0;mybkY++;} renderMybkCal(); }
+
+function renderMybkCal() {
+  const mn = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const wk = ['日','一','二','三','四','五','六'];
+  document.getElementById('mybkMonth').textContent = `${mybkY} 年 ${mn[mybkM]}`;
+
+  // Stats for this month
+  const allBks = CU?.bookings || [];
+  const monthBks = allBks.filter(b => {
+    const d = new Date(b.date);
+    return d.getFullYear()===mybkY && d.getMonth()===mybkM && b.status!=='cancelled';
+  });
+  const upcoming = monthBks.filter(b=>b.status==='upcoming').length;
+  const spent    = monthBks.reduce((s,b)=>s+(b.status==='done'?b.charge:0),0);
+  const locked   = monthBks.filter(b=>b.status==='upcoming').reduce((s,b)=>s+b.charge,0);
+  document.getElementById('mybkSub').textContent =
+    `本月 ${monthBks.length} 堂・待上課 ${upcoming} 堂・已支出 NT$${spent.toLocaleString()}・已鎖定 NT$${locked.toLocaleString()}`;
+
+  // Build calendar
+  const first = new Date(mybkY, mybkM, 1).getDay();
+  const days  = new Date(mybkY, mybkM+1, 0).getDate();
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  // Build booking map by date
+  const bkMap = {};
+  allBks.forEach(b => {
+    if(!bkMap[b.date]) bkMap[b.date] = [];
+    bkMap[b.date].push(b);
+  });
+
+  let html = '';
+  // Empty cells before month start
+  for(let i=0;i<first;i++) html += '<div class="mybk-cell empty"></div>';
+
+  for(let d=1;d<=days;d++) {
+    const ds = `${mybkY}-${String(mybkM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = ds===todayStr;
+    const isSel   = ds===mybkSelDate;
+    const dayBks  = bkMap[ds]||[];
+    const cls = `mybk-cell${isToday?' today':''}${isSel?' selected':''}`;
+    let evHtml = '';
+    dayBks.slice(0,3).forEach(b => {
+      const evCls = b.status==='upcoming'?'ev-upcoming':b.status==='done'?'ev-done':'ev-cancelled';
+      const endT  = addMins(b.slot, b.dur);
+      evHtml += `<div class="mybk-event ${evCls}" onclick="event.stopPropagation();selectDay('${ds}')">${b.slot} ${b.room}</div>`;
+    });
+    if(dayBks.length>3) evHtml += `<div class="mybk-more">+${dayBks.length-3} 筆</div>`;
+    html += `<div class="${cls}" onclick="selectDay('${ds}')">
+      <div class="mybk-cell-date">${d}</div>
+      ${evHtml}
+    </div>`;
+  }
+
+  // Fill remaining row
+  const total = first + days;
+  const rem   = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for(let i=0;i<rem;i++) html += '<div class="mybk-cell empty other-month"></div>';
+
+  document.getElementById('mybkCalBody').innerHTML = html;
+
+  // Refresh detail if date still selected
+  if(mybkSelDate) selectDay(mybkSelDate);
+}
+
+function selectDay(ds) {
+  mybkSelDate = ds;
+  // Highlight
+  document.querySelectorAll('.mybk-cell').forEach(c=>c.classList.remove('selected'));
+  // Re-render to update selection
+  renderMybkCal();
+
+  const allBks = CU?.bookings || [];
+  const dayBks = allBks.filter(b=>b.date===ds);
+  const detail = document.getElementById('mybkDayDetail');
+
+  if(!dayBks.length) { detail.style.display='none'; return; }
+
+  const d = new Date(ds);
+  const mn=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const wk=['日','一','二','三','四','五','六'];
+
+  let itemsHtml = dayBks.map(b => {
+    const hrs = (new Date(`${b.date}T${b.slot}:00`) - new Date()) / 3600000;
+    const endT = addMins(b.slot, b.dur);
+    const codeHtml = b.status==='upcoming' && hrs<=3 && hrs>0
+      ? `<div><div class="mdd-code-lbl">門禁密碼</div><div class="mdd-code">${b.code}</div></div>`
+      : b.status==='upcoming'
+        ? `<div style="font-size:11px;color:var(--ink3);font-style:italic;">🔐 課前 3 小時發送</div>` : '';
+    const actHtml = b.status==='upcoming'
+      ? `<div class="mdd-actions"><button class="cancel-btn" onclick="cancelBk('${b.id}');mybkSelDate=null;document.getElementById('mybkDayDetail').style.display='none';renderMybkCal()">取消（${refundLbl(b.charge,b.date,b.slot)}）</button></div>` : '';
+    const stBg = b.status==='upcoming'?'up':b.status==='done'?'done':'cancelled';
+    return `<div class="mdd-item ${stBg}">
+      <div class="flex-1">
+        <div class="mdd-room-time">教室 ${b.room}・${b.slot}–${endT}</div>
+        <div class="mdd-meta">${b.student?'學生：'+b.student+'・':''}${durL[b.dur]||''}</div>
+        <div class="mdd-charge">NT$${b.charge.toLocaleString()}</div>
+        ${codeHtml}${actHtml}
+      </div>
+      <span class="st-badge ${b.status==='upcoming'?'st-up':b.status==='done'?'st-done':'st-cancel'}" style="flex-shrink:0;">${{upcoming:'待上課',done:'已完成',cancelled:'已取消'}[b.status]}</span>
+    </div>`;
+  }).join('');
+
+  detail.innerHTML = `
+    <div class="mdd-header">
+      <div class="mdd-date">${mn[d.getMonth()]}${d.getDate()}日（週${wk[d.getDay()]}）・${dayBks.length} 堂</div>
+      <div class="mdd-close" onclick="mybkSelDate=null;document.getElementById('mybkDayDetail').style.display='none';renderMybkCal()">✕</div>
+    </div>
+    <div class="mdd-items">${itemsHtml}</div>`;
+  detail.style.display = 'block';
+}
+
+// ── Google Calendar export ──
+function exportToGcal() {
+  const bks = (CU?.bookings||[]).filter(b=>b.status==='upcoming');
+  if(!bks.length){ alert('目前沒有待上課的預約'); return; }
+
+  // Export first upcoming booking as demo
+  const b = bks[0];
+  const d = new Date(`${b.date}T${b.slot}:00`);
+  const endD = new Date(d.getTime() + b.dur*60000);
+  const fmt = dt => dt.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const title = encodeURIComponent(`WORDS+M 教室${b.room}${b.student?'・'+b.student:''}`);
+  const detail = encodeURIComponent(`教室：${b.room}\n時段：${b.slot}–${addMins(b.slot,b.dur)}\n場地費：NT$${b.charge}`);
+  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(d)}/${fmt(endD)}&details=${detail}`;
+
+  if(bks.length===1) {
+    window.open(url, '_blank');
+  } else {
+    // Multiple: open first, alert about rest
+    window.open(url, '_blank');
+    setTimeout(()=>{
+      if(confirm(`已開啟第 1 堂（共 ${bks.length} 堂待上課）。\n是否繼續匯出其餘 ${bks.length-1} 堂？`)){
+        bks.slice(1).forEach((bk,i) => {
+          setTimeout(()=>{
+            const sd = new Date(`${bk.date}T${bk.slot}:00`);
+            const ed = new Date(sd.getTime()+bk.dur*60000);
+            const t  = encodeURIComponent(`WORDS+M 教室${bk.room}${bk.student?'・'+bk.student:''}`);
+            const dt = encodeURIComponent(`教室：${bk.room}\n場地費：NT$${bk.charge}`);
+            window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${t}&dates=${fmt(sd)}/${fmt(ed)}&details=${dt}`,'_blank');
+          }, i*600);
+        });
+      }
+    }, 500);
+  }
+}
+
+// sw patched below
+
+
+// ── Launch portal after login ──
+function launchPortal(email){
+  const db=getDB();
+  CE=email;
+  CU=JSON.parse(JSON.stringify(db.teachers[email]||{}));
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('portalScreen').style.display='block';
+  updNav();
+  renderRooms();
+  renderCal();
+  updBsum();
+  sw('buy');
+}
+
+</script>
